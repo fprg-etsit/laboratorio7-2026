@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorar PNG y ZIP</title>
+<style>
+:root { color-scheme: light; --ink:#152638; --muted:#526272; --blue:#174e7a; --line:#ccd5de; --light:#eef4f8; --chosen:#fff1b7; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:#fff; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1420px; margin:auto; padding:24px; }
+h1 { margin:0 0 8px; font-size:30px; line-height:1.2; }
+h2 { font-size:21px; margin:24px 0 10px; }
+p { margin:8px 0 14px; }
+.steps { padding-left:25px; margin:12px 0; }
+.steps li { margin:4px 0; }
+.small, .note { font-size:14px; color:var(--muted); }
+.picker { margin:18px 0; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+label { font-weight:650; display:block; margin-bottom:8px; }
+button, input { font:inherit; }
+input[type=file] { max-width:100%; }
+button { border:1px solid var(--line); background:white; color:var(--blue); border-radius:4px; padding:7px 12px; cursor:pointer; }
+button:hover { background:var(--light); }
+button:focus-visible, input:focus-visible { outline:3px solid #d39200; outline-offset:3px; }
+button:disabled { color:#6b7480; cursor:default; background:#f4f4f4; }
+#status { white-space:pre-wrap; font-weight:650; }
+.error { color:#9c2530; }
+.summary { display:flex; flex-wrap:wrap; gap:5px 25px; margin:12px 0 20px; }
+.summary span { overflow-wrap:anywhere; }
+.workspace { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:28px; align-items:start; }
+#hex-panel { position:sticky; top:12px; min-width:0; }
+.table-wrap { overflow:auto; max-width:100%; }
+table { border-collapse:collapse; width:100%; font-size:14px; margin:0 0 16px; }
+caption { text-align:left; font-size:17px; font-weight:650; padding:8px 0; }
+th,td { border:1px solid var(--line); text-align:left; padding:7px 9px; vertical-align:top; }
+th { background:var(--light); font-weight:650; }
+td:last-child { overflow-wrap:anywhere; }
+.structure td:nth-child(2), .structure td:nth-child(3) { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.structure button { text-align:left; background:none; border:0; padding:0; text-decoration:underline; text-underline-offset:3px; }
+.structure tr.selected td { background:var(--chosen); }
+.structure tr.detail td:first-child { padding-left:23px; }
+.structure .offset { display:block; color:var(--muted); font-size:12px; }
+.controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+.controls input { width:125px; padding:5px; }
+.controls label { display:inline; font-weight:400; margin:0; }
+#hex-table { font:12px/1.65 ui-monospace,"DejaVu Sans Mono",Consolas,monospace; width:max-content; min-width:100%; }
+#hex-table th, #hex-table td { padding:3px 6px; white-space:pre; }
+#hex-table td.addr { color:var(--muted); text-align:right; }
+#hex-table .byte { display:inline-block; width:23px; text-align:center; }
+#hex-table .byte.hit, #hex-table .ascii.hit { background:#ffdf72; color:#152638; font-weight:700; }
+#selection { margin:8px 0; font-size:14px; min-height:42px; }
+pre { background:#f6f8fa; border:1px solid var(--line); padding:14px; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.55 ui-monospace,"DejaVu Sans Mono",Consolas,monospace; max-height:420px; overflow:auto; }
+[hidden] { display:none !important; }
+@media (max-width:1100px) { .workspace { grid-template-columns:1fr; } #hex-panel { position:static; } }
+@media (max-width:600px) { main { padding:16px; } h1 { font-size:26px; } }
+</style>
+</head>
+<body><main>
+<h1>Explorar PNG y ZIP</h1>
+<p>Observe cómo se organizan los bytes de un fichero y qué información guardan sus campos.</p>
+<ol class="steps"><li>Elija un fichero del directorio <strong>recursos</strong> del proyecto.</li><li>Pulse el nombre de un bloque o campo para localizar sus bytes en el visor.</li></ol>
+<p class="small">El fichero se lee en este navegador. No se envía a ningún servidor ni se modifica. La extensión no decide el formato: se examinan sus bytes.</p>
+<div class="picker"><label for="file">Fichero que desea explorar</label><input id="file" type="file"></div>
+<p id="status" role="status" aria-live="polite">Elija esquema.png, esquema2.txt, paquete.zip o un fichero de texto.</p>
+<div id="summary" class="summary"></div>
+<div id="workspace" class="workspace" hidden>
+<section aria-labelledby="structure-title"><h2 id="structure-title">Estructura y campos</h2><p id="format-note" class="note"></p><div id="structure"></div><section id="text-section" hidden><h2>Texto UTF-8</h2><p id="text-note" class="note"></p><pre id="text-preview"></pre></section></section>
+<section id="hex-panel" aria-labelledby="hex-title"><h2 id="hex-title">Los mismos datos en bytes</h2><p id="selection" aria-live="polite">Seleccione una fila para destacar sus bytes.</p><div class="controls"><button id="previous" type="button">Anterior</button><button id="next" type="button">Siguiente</button><span id="page-info" class="small"></span></div><div class="controls"><label for="goto">Ir al byte</label><input id="goto" type="text" inputmode="text" placeholder="0 o 0x10"><button id="go" type="button">Ir</button></div><div class="table-wrap"><table id="hex-table" aria-label="Bytes del fichero"></table></div><p class="note">Las posiciones empiezan en 0. Cada pareja hexadecimal representa un byte. En ASCII, un punto representa un byte sin carácter imprimible. Se muestran hasta 256 bytes por página.</p></section>
+</div>
+</main>
+<script id="app">
+'use strict';
+(() => {
+const PNG_SIG=[137,80,78,71,13,10,26,10];
+const CP437='ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
+const hex=(n,width=0)=>'0x'+n.toString(16).toUpperCase().padStart(width,'0');
+const ascii=b=>Array.from(b,v=>String.fromCharCode(v)).join('');
+const latin1=b=>Array.from(b,v=>String.fromCharCode(v)).join('');
+const error=msg=>{throw new Error(msg);};
+function bounds(bytes,off,len,label='campo') { if(!Number.isSafeInteger(off)||!Number.isSafeInteger(len)||off<0||len<0||off+len>bytes.length) error('Fichero incompleto o incoherente: '+label+' queda fuera de sus bytes.'); }
+function reader(bytes) { const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength); return {u16:(p,l=true)=>{bounds(bytes,p,2);return v.getUint16(p,l);},u32:(p,l=true)=>{bounds(bytes,p,4);return v.getUint32(p,l);}}; }
+const row=(label,offset,length,value,detail=false)=>({label,offset,length,value:String(value),detail});
+function parsePng(bytes) {
+ if(bytes.length<8||!PNG_SIG.every((b,i)=>bytes[i]===b)) error('No se encuentra la firma PNG.');
+ const r=reader(bytes), rows=[row('Firma PNG',0,8,'89 50 4E 47 0D 0A 1A 0A')], chunks=[];
+ let p=8, ended=false, ihdr=null, seenIdat=false;
+ while(p<bytes.length) {
+  bounds(bytes,p,12,'cabecera de bloque PNG');
+  const n=r.u32(p,false), type=ascii(bytes.subarray(p+4,p+8)), data=p+8, end=p+12+n;
+  if(n>0x7fffffff) error('Longitud de bloque PNG no admitida.');
+  bounds(bytes,p,n+12,'bloque '+type);
+  if(!/^[A-Za-z]{4}$/.test(type)) error('Nombre de bloque PNG inválido.');
+  if(chunks.length===0&&type!=='IHDR') error('El primer bloque PNG debe ser IHDR.');
+  if(chunks.length>2000) error('Este visor está limitado a 2000 bloques PNG.');
+  const crc=r.u32(data+n,false);
+  chunks.push({type,offset:p,length:n,totalLength:n+12,dataOffset:data,crcOffset:data+n,crc});
+  rows.push(row('Bloque '+type,p,n+12,n+' bytes de datos + 12 de estructura'));
+  rows.push(row('Longitud de los datos',p,4,n,true));
+  rows.push(row('Tipo de bloque',p+4,4,type,true));
+  if(type==='IHDR') {
+   if(ihdr||n!==13) error('El bloque IHDR debe ser único y tener 13 bytes.');
+   ihdr={width:r.u32(data,false),height:r.u32(data+4,false),bitDepth:bytes[data+8],colorType:bytes[data+9]};
+   if(!ihdr.width||!ihdr.height) error('Dimensiones PNG inválidas.');
+   const color={0:'Escala de grises',2:'RGB',3:'Paleta',4:'Grises y alfa',6:'RGB y alfa'};
+   rows.push(row('Ancho',data,4,ihdr.width+' píxeles',true),row('Alto',data+4,4,ihdr.height+' píxeles',true),row('Profundidad',data+8,1,ihdr.bitDepth+' bits por muestra',true),row('Tipo de color',data+9,1,ihdr.colorType+' — '+(color[ihdr.colorType]||'Valor no reconocido'),true),row('Método de compresión',data+10,1,bytes[data+10]+' (0: DEFLATE en zlib)',true),row('Método de filtro',data+11,1,bytes[data+11],true),row('Entrelazado',data+12,1,bytes[data+12],true));
+  } else if(type==='tEXt') {
+   const payload=bytes.subarray(data,data+n), z=payload.indexOf(0);
+   if(z<1||z>79) error('Campo tEXt sin palabra clave válida.');
+   const keyword=latin1(payload.subarray(0,z)), text=latin1(payload.subarray(z+1));
+   chunks[chunks.length-1].keyword=keyword; chunks[chunks.length-1].text=text;
+   rows.push(row('Clave del metadato',data,z,keyword,true),row('Separador nulo',data+z,1,'00',true),row('Texto del metadato',data+z+1,n-z-1,text,true));
+  } else if(type==='IDAT') {
+   seenIdat=true; rows.push(row('Datos de imagen comprimidos',data,n,'No se descodifican los píxeles en este visor.',true));
+  } else if(type==='IEND') {
+   if(n!==0) error('IEND debe tener longitud 0.'); ended=true;
+  } else if(n) rows.push(row('Datos del bloque',data,n,'Contenido no interpretado por este visor.',true));
+  rows.push(row('CRC almacenado',data+n,4,hex(crc,8)+' (no comprobado)',true));
+  p=end; if(ended) break;
+ }
+ if(!ended||!ihdr||!seenIdat) error('PNG incompleto: faltan IHDR, IDAT o IEND.');
+ if(p!==bytes.length) rows.push(row('Bytes posteriores a IEND',p,bytes.length-p,'No forman parte de la imagen PNG interpretada.'));
+ return {kind:'PNG',summary:[ihdr.width+' × '+ihdr.height+' píxeles',ihdr.bitDepth+' bits por muestra',chunks.length+' bloques'],note:'PNG reúne una firma y bloques. Cada bloque guarda longitud, tipo, datos y CRC. Los CRC se muestran sin comprobarlos; el visor no descomprime IDAT.',sections:[{title:'Bloques y campos del PNG',rows}],chunks,ihdr};
+}
+function zipName(bytes,utf8) {if(utf8) {try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{error('Nombre ZIP marcado como UTF-8 pero mal codificado.');}} return Array.from(bytes,b=>b<128?String.fromCharCode(b):CP437[b-128]).join('');}
+function dosDate(date,time) {const y=1980+(date>>9),m=(date>>5)&15,d=date&31,h=time>>11,mi=(time>>5)&63,s=(time&31)*2;return [y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-')+' '+[h,mi,s].map(x=>String(x).padStart(2,'0')).join(':')+' (hora local sin zona)';}
+function checkExtra(bytes,p,n,r) {const end=p+n;bounds(bytes,p,n,'campo extra ZIP');while(p<end){if(p+4>end)error('Campo extra ZIP incompleto.');const id=r.u16(p),len=r.u16(p+2);if(p+4+len>end)error('Campo extra ZIP incoherente.');if(id===1)error('Este visor no interpreta ZIP64.');p+=4+len;}}
+function parseZip(bytes) {
+ const r=reader(bytes); if(bytes.length<22) error('ZIP incompleto: no cabe su registro final.');
+ let e=-1; for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65557);p--) { if(r.u32(p)===0x06054b50&&p+22+r.u16(p+20)===bytes.length){e=p;break;} }
+ if(e<0) error('No se encuentra un registro final ZIP completo.');
+ const disk=r.u16(e+4),startDisk=r.u16(e+6),onDisk=r.u16(e+8),count=r.u16(e+10),cdSize=r.u32(e+12),cdOffset=r.u32(e+16),commentLength=r.u16(e+20);
+ if(count===65535||onDisk===65535||cdSize===0xffffffff||cdOffset===0xffffffff||(e>=20&&r.u32(e-20)===0x07064b50)) error('Este visor no interpreta ZIP64.');
+ if(disk||startDisk||onDisk!==count) error('Este visor no interpreta ZIP repartidos entre varios discos.');
+ if(count>2000) error('Este visor está limitado a 2000 entradas ZIP.');
+ bounds(bytes,cdOffset,cdSize,'directorio central ZIP');if(cdOffset+cdSize>e)error('El directorio central invade el registro final.');
+ const entries=[], central=[],local=[], finalRows=[row('Registro final del directorio',e,22+commentLength,'EOCD: firma PK 05 06'),row('Número de entradas',e+10,2,count,true),row('Tamaño del directorio central',e+12,4,cdSize+' bytes',true),row('Posición del directorio central',e+16,4,cdOffset+' / '+hex(cdOffset),true),row('Longitud del comentario',e+20,2,commentLength,true)];
+ if(commentLength) finalRows.push(row('Comentario del archivo',e+22,commentLength,zipName(bytes.subarray(e+22,e+22+commentLength),false),true));
+ let p=cdOffset;
+ for(let i=0;i<count;i++) {
+  bounds(bytes,p,46,'entrada del directorio central');if(r.u32(p)!==0x02014b50)error('Firma de entrada del directorio central incorrecta.');
+  const flags=r.u16(p+8),method=r.u16(p+10),time=r.u16(p+12),date=r.u16(p+14),crc=r.u32(p+16),compressed=r.u32(p+20),original=r.u32(p+24),nameLen=r.u16(p+28),extraLen=r.u16(p+30),commLen=r.u16(p+32),diskStart=r.u16(p+34),localOffset=r.u32(p+42),total=46+nameLen+extraLen+commLen;
+  if(flags&0x41) error('Este visor no interpreta entradas ZIP cifradas.');
+  if(compressed===0xffffffff||original===0xffffffff||localOffset===0xffffffff||diskStart===65535)error('Este visor no interpreta ZIP64.');
+  if(diskStart)error('Este visor no interpreta ZIP repartidos entre varios discos.');
+  bounds(bytes,p,total,'entrada del directorio central');if(p+total>cdOffset+cdSize)error('Entrada ZIP fuera del directorio central.');
+  checkExtra(bytes,p+46+nameLen,extraLen,r);
+  const name=zipName(bytes.subarray(p+46,p+46+nameLen),!!(flags&0x800)), compression=method===0?'0 — Sin compresión':method===8?'8 — DEFLATE':method+' — Método no interpretado';
+  central.push(row(name,p,total,'Entrada del directorio central'),row('Nombre',p+46,nameLen,name,true),row('Método de compresión',p+10,2,compression,true),row('Hora de modificación DOS',p+12,2,dosDate(date,time),true),row('Fecha de modificación DOS',p+14,2,dosDate(date,time),true),row('CRC almacenado',p+16,4,hex(crc,8)+' (no comprobado)',true),row('Tamaño comprimido',p+20,4,compressed+' bytes',true),row('Tamaño original',p+24,4,original+' bytes',true),row('Posición de la cabecera local',p+42,4,localOffset+' / '+hex(localOffset),true));
+  bounds(bytes,localOffset,30,'cabecera local ZIP'); if(r.u32(localOffset)!==0x04034b50)error('Firma de cabecera local ZIP incorrecta.');
+  const localFlags=r.u16(localOffset+6),localMethod=r.u16(localOffset+8),ln=r.u16(localOffset+26),le=r.u16(localOffset+28),headerLength=30+ln+le,dataOffset=localOffset+headerLength;
+  if(localFlags&0x41)error('Este visor no interpreta entradas ZIP cifradas.');
+  if(localMethod!==method)error('Los métodos de compresión local y central no coinciden.');
+  bounds(bytes,localOffset,headerLength,'cabecera local ZIP');checkExtra(bytes,localOffset+30+ln,le,r);bounds(bytes,dataOffset,compressed,'datos de entrada ZIP');
+  if(dataOffset+compressed>cdOffset)error('Los datos de una entrada ZIP invaden el directorio central.');
+  local.push(row('Cabecera local de '+name,localOffset,headerLength,'Firma PK 03 04 y metadatos de esta entrada'),row('Nombre en la cabecera local',localOffset+30,ln,zipName(bytes.subarray(localOffset+30,localOffset+30+ln),!!(localFlags&0x800)),true),row('Datos de '+name,dataOffset,compressed,method===0?'Bytes almacenados sin compresión.':'Contenido comprimido; no se extrae en este visor.',true));
+  entries.push({name,flags,method,crc,compressedSize:compressed,uncompressedSize:original,localOffset,centralOffset:p,dataOffset,date:dosDate(date,time)});p+=total;
+ }
+ if(p!==cdOffset+cdSize)error('El tamaño declarado del directorio central no coincide con sus entradas.');
+ return {kind:'ZIP',summary:[count+' entradas',cdSize+' bytes de directorio central'],note:'ZIP reúne cabeceras locales, contenidos y un directorio central. Los tamaños mostrados proceden del directorio. Se muestran los CRC sin comprobarlos. No se extrae ningún fichero. ZIP64, cifrado y archivos multidisco no se interpretan.',sections:[{title:'Cabeceras locales y contenido',rows:local},{title:'Directorio central',rows:central},{title:'Registro final del directorio',rows:finalRows}],entries,centralOffset:cdOffset,centralSize:cdSize,endOffset:e};
+}
+function parseGeneric(bytes) {
+ let text=null;try{const decoded=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(decoded))text=decoded;}catch{}
+ return {kind:text===null?'Otros datos':'Texto UTF-8',summary:[],note:text===null?'El visor permite examinar los bytes, pero no interpreta la estructura de este formato. No todo fichero es texto UTF-8.':'Los bytes pueden interpretarse como texto UTF-8. Si contiene HTML, aquí se muestra su código fuente, sin ejecutarlo.',sections:[{title:'Contenido completo',rows:[row('Todos los bytes',0,bytes.length,text===null?'Formato no interpretado':'Texto descodificado como UTF-8')]}],text};
+}
+function detect(bytes) {
+ if(bytes.length>=8&&PNG_SIG.every((b,i)=>bytes[i]===b))return parsePng(bytes);
+ if(bytes.length>=4&&bytes[0]===80&&bytes[1]===75&&((bytes[2]===3&&bytes[3]===4)||(bytes[2]===5&&bytes[3]===6)||(bytes[2]===6&&bytes[3]===6)))return parseZip(bytes);
+ return parseGeneric(bytes);
+}
+globalThis.FormatParser={parsePng,parseZip,parseGeneric,detect,hex,dosDate};
+if(typeof document==='undefined')return;
+const $=id=>document.getElementById(id);let bytes=null,pageStart=0,selected=null,rowButtons=[],requestId=0;const PAGE=256;
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function select(row,button) {selected=row;pageStart=Math.floor(row.offset/PAGE)*PAGE;for(const b of rowButtons)b.closest('tr').classList.toggle('selected',b===button);$('selection').textContent=row.label+': '+row.length+' bytes; desde '+row.offset+' ('+hex(row.offset)+')'+(row.length?' hasta '+(row.offset+row.length-1)+' ('+hex(row.offset+row.length-1)+').':'. Campo vacío.');renderHex();}
+function renderHex() {
+ if(!bytes)return;const end=Math.min(pageStart+PAGE,bytes.length);let out='<thead><tr><th scope="col">Posición<br>decimal / hex</th><th scope="col">Bytes en hexadecimal</th><th scope="col">ASCII</th></tr></thead><tbody>';
+ for(let p=pageStart;p<end;p+=16){let cells='',text='';for(let j=0;j<16&&p+j<end;j++){const pos=p+j,b=bytes[pos],hit=selected&&pos>=selected.offset&&pos<selected.offset+selected.length;cells+='<span class="byte'+(hit?' hit':'')+'" title="Byte '+pos+': '+b+'">'+b.toString(16).toUpperCase().padStart(2,'0')+'</span>';text+='<span class="ascii'+(hit?' hit':'')+'">'+escape(b>=32&&b<=126?String.fromCharCode(b):'.')+'</span>';}out+='<tr><td class="addr">'+p+' / '+hex(p,6)+'</td><td>'+cells+'</td><td>'+text+'</td></tr>';}
+ if(!bytes.length)out+='<tr><td colspan="3">Fichero vacío: no hay bytes que mostrar.</td></tr>';
+ $('hex-table').innerHTML=out+'</tbody>';$('previous').disabled=pageStart===0;$('next').disabled=end>=bytes.length;$('page-info').textContent=bytes.length?'Bytes '+pageStart+'–'+(end-1)+' de '+bytes.length:'0 bytes';
+}
+function renderSections(parsed){$('structure').replaceChildren();rowButtons=[];for(const section of parsed.sections){const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');table.className='structure';table.innerHTML='<caption>'+escape(section.title)+'</caption><thead><tr><th scope="col">Bloque o campo</th><th scope="col">Posición</th><th scope="col">Bytes</th><th scope="col">Contenido</th></tr></thead>';const tbody=document.createElement('tbody');for(const row of section.rows){const tr=document.createElement('tr');if(row.detail)tr.className='detail';tr.innerHTML='<td><button type="button">'+escape(row.label)+'</button></td><td>'+row.offset+'<span class="offset">'+hex(row.offset)+'</span></td><td>'+row.length+'</td><td>'+escape(row.value)+'</td>';const b=tr.querySelector('button');b.addEventListener('click',()=>select(row,b));rowButtons.push(b);tbody.appendChild(tr);}table.appendChild(tbody);wrap.appendChild(table);$('structure').appendChild(wrap);}}
+$('file').addEventListener('change',async()=>{const file=$('file').files[0];if(!file)return;const current=++requestId;$('status').className='';$('status').textContent='Leyendo '+file.name+'…';try{const raw=await file.arrayBuffer();if(current!==requestId)return;bytes=new Uint8Array(raw);pageStart=0;selected=null;$('workspace').hidden=false;$('selection').textContent='Seleccione una fila para destacar sus bytes.';let parsed;try{parsed=detect(bytes);$('status').textContent=file.name+' — '+parsed.kind;}catch(e){parsed=parseGeneric(bytes);parsed.text=null;parsed.note='No se ha podido interpretar la estructura. Puede examinar los bytes del fichero.';$('status').className='error';$('status').textContent=file.name+' — '+e.message;}$('summary').innerHTML=['Tamaño: '+bytes.length+' bytes',...parsed.summary].map(t=>'<span>'+escape(t)+'</span>').join('');$('format-note').textContent=parsed.note;renderSections(parsed);$('text-section').hidden=parsed.text===null||parsed.text===undefined;if(parsed.text!==null&&parsed.text!==undefined){$('text-preview').textContent=parsed.text.slice(0,12000);$('text-note').textContent=parsed.text.length>12000?'Se muestran los primeros 12 000 caracteres del texto.':'Texto completo; los saltos de línea se conservan.';}renderHex();}catch(e){$('status').className='error';$('status').textContent='No se pudo leer el fichero: '+e.message;}});
+$('previous').addEventListener('click',()=>{pageStart=Math.max(0,pageStart-PAGE);renderHex();});$('next').addEventListener('click',()=>{if(bytes&&pageStart+PAGE<bytes.length){pageStart+=PAGE;renderHex();}});
+function go(){if(!bytes)return;const value=$('goto').value.trim();if(!/^(?:0x[0-9a-f]+|[0-9]+)$/i.test(value)){ $('selection').textContent='Escriba una posición decimal o hexadecimal, por ejemplo 16 o 0x10.';return;}const n=Number(value);if(!Number.isSafeInteger(n)||n<0||n>=bytes.length){$('selection').textContent='La posición debe estar entre 0 y '+Math.max(0,bytes.length-1)+'.';return;}pageStart=Math.floor(n/PAGE)*PAGE;renderHex();}
+$('go').addEventListener('click',go);$('goto').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+})();
+</script>
+</body></html>
