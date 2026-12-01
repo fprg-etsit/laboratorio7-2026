@@ -20,7 +20,7 @@ El proyecto permite contar bytes y caracteres, copiar líneas a la consola o a u
 
 `docs/recursos` contiene las mismas copias que `recursos`: texto UTF-8, medidas, GZIP, PNG, PDF y ZIP. No modifique esos originales; guarde los resultados en `salida`. La carpeta `docs` corresponde a la web y a los documentos del laboratorio; Eclipse compila el código de `src` y escribe los resultados de compilación en `bin`.
 
-`docs/herramientas` contiene la guía y los patrones de ImHex, además de un visor HTML local. El alumnado copia y renombra la imagen durante la práctica; esa copia no se proporciona hecha.
+Los apartados 1 a 7 corresponden al trabajo de la sesión. La parte opcional comienza con la exploración de PNG y ZIP mediante ImHex o el visor local (apartado 8) y continúa con los flujos comprimidos GZIP (apartado 9). `docs/herramientas` contiene la guía y los patrones de ImHex, además del visor HTML local. El alumnado copia y renombra la imagen durante la práctica; esa copia no se proporciona hecha.
 
 ## Configuración de la web
 

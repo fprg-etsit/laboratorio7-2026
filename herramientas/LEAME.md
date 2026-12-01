@@ -1,9 +1,11 @@
 # Visor de formatos del laboratorio 7
 
+Esta herramienta se utiliza en la ampliación opcional del apartado 8.
+
 Abra `visor-formatos.html` con Firefox. No requiere instalación, conexión, servidor local ni WebGL. Use **Fichero que desea explorar** para elegir un fichero de `recursos`.
 
 1. Con `esquema.png`, pulse **Firma PNG**, **Bloque IHDR**, **Ancho**, **Alto**, un campo de un bloque **tEXt** y **Datos de imagen comprimidos**. Cada selección localiza y destaca sus bytes.
-2. Abra `esquema.txt`: los mismos bytes se siguen reconociendo como PNG pese a la extensión.
+2. Abra `salida/esquema2.txt`, la copia que ha creado y renombrado en el apartado 6: los mismos bytes se siguen reconociendo como PNG pese a la extensión.
 3. Con `paquete.zip`, compare las cabeceras locales, el directorio central y su registro final. Las entradas incluyen nombres, método de compresión, tamaños, fecha y posición de la cabecera local.
 4. Con `saludo.txt` o el `index.html` de los recursos, compare texto UTF-8 y bytes. El HTML se muestra como código fuente y no se ejecuta.
 
