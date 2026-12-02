@@ -5,7 +5,7 @@ import module java.base;
 /** conservar bytes o interpretarlos como texto. */
 class CopiaFicheros {
     void main() throws Exception {
-        Files.createDirectories(RecursosLaboratorio.SALIDA);
+        Files.createDirectories(Path.of("salida"));
         // Deje activa solo la llamada que corresponda al experimento del guion.
         copiaDesdeFichero();
         // copiaDesdeRed();
@@ -14,30 +14,34 @@ class CopiaFicheros {
 
     /** Copia la imagen local conservando los bytes. */
     void copiaDesdeFichero() throws Exception {
-        Path original = RecursosLaboratorio.RECURSOS.resolve("esquema.png");
-        Path destino = RecursosLaboratorio.SALIDA.resolve("esquema-copia.png");
-        try (InputStream entrada = Files.newInputStream(original);
-                OutputStream salida = Files.newOutputStream(destino)) {
-            copia(entrada, salida);
-        }
+        Path original = Path.of("recursos/esquema.png");
+        Path destino = Path.of("salida/esquema-copia.png");
+        InputStream entrada = Files.newInputStream(original);
+        OutputStream salida = Files.newOutputStream(destino);
+        copia(entrada, salida);
+        salida.close();
+        entrada.close();
         IO.println("Copia de bytes: " + destino);
     }
 
     /** Copia los bytes recibidos desde la conexión de red. */
     void copiaDesdeRed() throws Exception {
-        Path destino = RecursosLaboratorio.SALIDA.resolve("esquema-copia.png");
-        URLConnection conexion = RecursosLaboratorio.abreConexion("esquema.png");
-        try (InputStream entrada = conexion.getInputStream();
-                OutputStream salida = Files.newOutputStream(destino)) {
-            copia(entrada, salida);
-        }
+        Path destino = Path.of("salida/esquema-copia.png");
+        URLConnection conexion = URI.create(
+                "https://fprg-etsit.github.io/laboratorio7-2026/recursos/esquema.png")
+                .toURL().openConnection();
+        InputStream entrada = conexion.getInputStream();
+        OutputStream salida = Files.newOutputStream(destino);
+        copia(entrada, salida);
+        salida.close();
+        entrada.close();
         IO.println("Copia de bytes: " + destino);
     }
 
     /** Ejecuta por separado la interpretación incorrecta de la imagen como texto. */
     void pruebaCopiaComoTexto() throws Exception {
-        Path original = RecursosLaboratorio.RECURSOS.resolve("esquema.png");
-        Path destino = RecursosLaboratorio.SALIDA.resolve("esquema-como-texto.png");
+        Path original = Path.of("recursos/esquema.png");
+        Path destino = Path.of("salida/esquema-como-texto.png");
         copiaComoTexto(original, destino);
         IO.println("Copia interpretada como texto: " + destino);
     }
@@ -55,14 +59,11 @@ class CopiaFicheros {
      * Se proporciona completo; no debe corregirse.
      */
     void copiaComoTexto(Path origen, Path destino) throws Exception {
-        try (Reader entrada = new InputStreamReader(
-                Files.newInputStream(origen), StandardCharsets.UTF_8);
-                BufferedWriter salida = Files.newBufferedWriter(destino, StandardCharsets.UTF_8)) {
-            int dato = entrada.read();
-            while (dato != -1) {
-                salida.write(dato);
-                dato = entrada.read();
-            }
-        }
+        BufferedReader entrada = new BufferedReader(new InputStreamReader(
+                Files.newInputStream(origen), StandardCharsets.UTF_8));
+        PrintWriter salida = new PrintWriter(destino.toFile());
+        new CopiaLineas().copiaLineas(entrada, salida);
+        salida.close();
+        entrada.close();
     }
 }

@@ -1,12 +1,6 @@
 package es.upm.dit.fprg.l7;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.net.URLConnection;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import module java.base;
 
 /** El mismo recorrido puede utilizar distintas fuentes de datos. */
 class CuentaBytesYCaracteres {
@@ -17,22 +11,26 @@ class CuentaBytesYCaracteres {
 
     /** Abre por separado el fichero como bytes y como caracteres. */
     void pruebaFichero() throws Exception {
-        Path fichero = RecursosLaboratorio.RECURSOS.resolve("saludo.txt");
+        Path fichero = Path.of("recursos/saludo.txt");
         InputStream bytes = Files.newInputStream(fichero);
-        Reader caracteres = Files.newBufferedReader(fichero, StandardCharsets.UTF_8);
         IO.println("Bytes: " + cuentaBytes(bytes));
+        bytes.close();
 
+        Reader caracteres = Files.newBufferedReader(fichero, StandardCharsets.UTF_8);
         // Descomente esta línea después de haber completado cuentaCaracteres.
         // IO.println("Caracteres: " + cuentaCaracteres(caracteres));
+        caracteres.close();
     }
 
     /** Reutiliza el recuento de caracteres con un Reader preparado desde una conexión. */
     void pruebaRed() throws Exception {
-        URLConnection conexion = RecursosLaboratorio.abreConexion("saludo.txt");
-        try (Reader caracteres = new InputStreamReader(
-                conexion.getInputStream(), StandardCharsets.UTF_8)) {
-            IO.println("Caracteres: " + cuentaCaracteres(caracteres));
-        }
+        URLConnection conexion = URI.create(
+                "https://fprg-etsit.github.io/laboratorio7-2026/recursos/saludo.txt")
+                .toURL().openConnection();
+        Reader caracteres = new InputStreamReader(
+                conexion.getInputStream(), StandardCharsets.UTF_8);
+        IO.println("Caracteres: " + cuentaCaracteres(caracteres));
+        caracteres.close();
     }
 
     /** Cuenta los bytes recibidos. El llamante proporciona la entrada. */

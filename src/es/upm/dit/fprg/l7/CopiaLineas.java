@@ -1,57 +1,58 @@
 package es.upm.dit.fprg.l7;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.net.URLConnection;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import module java.base;
 
 /** Un mismo recorrido por líneas con distintas fuentes y destinos. */
 class CopiaLineas {
     void main() throws Exception {
-        Files.createDirectories(RecursosLaboratorio.SALIDA);
+        Files.createDirectories(Path.of("salida"));
         copiaDesdeFichero();
         // copiaDesdeRed();
+        // copiaHtmlDesdeRed();
     }
 
     /** Prepara la lectura del fichero de texto y pregunta dónde escribir las líneas. */
     void copiaDesdeFichero() throws Exception {
-        try (BufferedReader entrada = Files.newBufferedReader(
-                RecursosLaboratorio.RECURSOS.resolve("saludo.txt"), StandardCharsets.UTF_8)) {
-            copiaADestino(entrada);
-        }
+        Path fichero = Path.of("recursos/saludo.txt");
+        BufferedReader entrada = Files.newBufferedReader(fichero, StandardCharsets.UTF_8);
+        copiaADestino(entrada);
+        entrada.close();
     }
 
     /** Prepara la lectura de la conexión y pregunta dónde escribir las líneas. */
     void copiaDesdeRed() throws Exception {
-        URLConnection conexion = RecursosLaboratorio.abreConexion("saludo.txt");
-        try (BufferedReader entrada = new BufferedReader(new InputStreamReader(
-                conexion.getInputStream(), StandardCharsets.UTF_8))) {
-            copiaADestino(entrada);
-        }
+        URLConnection conexion = URI.create(
+                "https://fprg-etsit.github.io/laboratorio7-2026/recursos/saludo.txt")
+                .toURL().openConnection();
+        BufferedReader entrada = new BufferedReader(new InputStreamReader(
+                conexion.getInputStream(), StandardCharsets.UTF_8));
+        copiaADestino(entrada);
+        entrada.close();
+    }
+
+    /** Apartado 7: copia el HTML; pruebe los destinos pagina.html y salida/pagina-copia.html. */
+    void copiaHtmlDesdeRed() throws Exception {
+        URLConnection conexion = URI.create(
+                "https://fprg-etsit.github.io/laboratorio7-2026/index.html")
+                .toURL().openConnection();
+        BufferedReader entrada = new BufferedReader(new InputStreamReader(
+                conexion.getInputStream(), StandardCharsets.UTF_8));
+        copiaADestino(entrada);
+        entrada.close();
     }
 
     /** Selecciona la salida indicada por el usuario; la entrada ya está abierta. */
     void copiaADestino(BufferedReader entrada) throws Exception {
         String destino = IO.readln("Destino ('-' para la consola o una ruta de fichero): ");
         if (destino.equals("-")) {
-            PrintWriter salida = new PrintWriter(System.out, false, StandardCharsets.UTF_8);
+            PrintWriter salida = new PrintWriter(System.out);
             copiaLineas(entrada, salida);
             salida.flush();
-            if (salida.checkError()) {
-                throw new Exception("No se ha podido escribir en la consola");
-            }
             // No cierre este escritor: también cerraría System.out.
         } else {
-            try (PrintWriter salida = new PrintWriter(Path.of(destino).toFile(), StandardCharsets.UTF_8)) {
-                copiaLineas(entrada, salida);
-                salida.flush();
-                if (salida.checkError()) {
-                    throw new Exception("No se ha podido escribir el fichero");
-                }
-            }
+            PrintWriter salida = new PrintWriter(Path.of(destino).toFile());
+            copiaLineas(entrada, salida);
+            salida.close();
         }
     }
 

@@ -14,17 +14,18 @@ class EscribeFicheroPersonal {
 
     /** Escribe dos líneas: el nombre y la fecha y hora de esta ejecución. */
     void creaFichero(String nombre) throws Exception {
-        PrintWriter salida = new PrintWriter(RUTAFICHERO.toFile(), StandardCharsets.UTF_8);
+        PrintWriter salida = new PrintWriter(RUTAFICHERO.toFile());
         // TODO: escriba una línea del fichero con su nombre.
 
         // TODO: escriba otra línea del fichero con la fecha/hora actuales
         // (con LocalDateTime.now() ).
 
-        
-		// Si ve que no funciona, incluya estas líneas a continuación,
+        salida.close();
+
+        // Si ve que no funciona, incluya estas líneas a continuación,
         // para buscar la causa del error
-		//  if (salida.checkError()) {
-		//     throw new Exception("No se ha podido escribir el fichero");
-		//  }
+        // if (salida.checkError()) {
+        //     throw new Exception("No se ha podido escribir el fichero");
+        // }
     }
 }
