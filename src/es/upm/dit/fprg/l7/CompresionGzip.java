@@ -28,24 +28,25 @@ class CompresionGzip {
     /** Descomprime, decodifica UTF-8 y reutiliza copiaLineas. */
     void muestraComprimido(Path fichero) throws Exception {
         // TODO: fuente -> GZIPInputStream -> InputStreamReader -> BufferedReader.
-        // Use new CopiaLineas().copiaLineas(entrada, salida).
-        // Prepare salida como PrintWriter de System.out y vacíela con flush().
-        // Cierre entrada; no cierre la consola.
+        // Declare el BufferedReader exterior dentro de un try con recursos.
+        // Prepare fuera un PrintWriter de System.out y reutilice copiaLineas dentro del bloque.
+        // Al terminar el bloque, vacíe la salida con flush().
         throw new Exception("Complete muestraComprimido");
     }
 
     /** Comprime los bytes de origen en un fichero GZIP. */
     void comprime(Path origen, Path destino) throws Exception {
         // TODO: GZIPOutputStream envuelve la salida al fichero.
-        // Reutilice new CopiaFicheros().copia(entrada, salida) y cierre ambos flujos.
+        // Declare la entrada y la salida exterior en un try con recursos.
+        // Dentro del bloque, reutilice new CopiaFicheros().copia(entrada, salida).
         throw new Exception("Complete comprime");
     }
 
     /** Recupera los bytes originales de un fichero GZIP. */
     void descomprime(Path origen, Path destino) throws Exception {
         // TODO: GZIPInputStream envuelve la entrada del fichero.
+        // Declare la entrada exterior y la salida en un try con recursos.
         // Reutilice copia(entrada, salida); no es necesario interpretar caracteres.
-        // Cierre ambos flujos al terminar.
         throw new Exception("Complete descomprime");
     }
 }

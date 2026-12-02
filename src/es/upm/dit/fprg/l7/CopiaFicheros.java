@@ -8,7 +8,7 @@ class CopiaFicheros {
         Files.createDirectories(Path.of("salida"));
         // Deje activa solo la llamada que corresponda al experimento del guion.
         copiaDesdeFichero();
-        // copiaDesdeRed();
+        // copiaDesdeRed("https://fprg-etsit.github.io/laboratorio7-2026/recursos/esquema.png");
         // pruebaCopiaComoTexto();
     }
 
@@ -19,22 +19,16 @@ class CopiaFicheros {
         InputStream entrada = Files.newInputStream(original);
         OutputStream salida = Files.newOutputStream(destino);
         copia(entrada, salida);
-        salida.close();
-        entrada.close();
         IO.println("Copia de bytes: " + destino);
     }
 
     /** Copia los bytes recibidos desde la conexión de red. */
-    void copiaDesdeRed() throws Exception {
+    void copiaDesdeRed(String direccion) throws Exception {
         Path destino = Path.of("salida/esquema-copia.png");
-        URLConnection conexion = URI.create(
-                "https://fprg-etsit.github.io/laboratorio7-2026/recursos/esquema.png")
-                .toURL().openConnection();
+        URLConnection conexion = URI.create(direccion).toURL().openConnection();
         InputStream entrada = conexion.getInputStream();
         OutputStream salida = Files.newOutputStream(destino);
         copia(entrada, salida);
-        salida.close();
-        entrada.close();
         IO.println("Copia de bytes: " + destino);
     }
 
@@ -63,7 +57,6 @@ class CopiaFicheros {
                 Files.newInputStream(origen), StandardCharsets.UTF_8));
         PrintWriter salida = new PrintWriter(destino.toFile());
         new CopiaLineas().copiaLineas(entrada, salida);
-        salida.close();
-        entrada.close();
+        salida.flush();
     }
 }

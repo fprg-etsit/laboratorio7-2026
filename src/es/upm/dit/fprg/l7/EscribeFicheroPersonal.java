@@ -20,7 +20,7 @@ class EscribeFicheroPersonal {
         // TODO: escriba otra línea del fichero con la fecha/hora actuales
         // (con LocalDateTime.now() ).
 
-        salida.close();
+        salida.flush();
 
         // Si ve que no funciona, incluya estas líneas a continuación,
         // para buscar la causa del error

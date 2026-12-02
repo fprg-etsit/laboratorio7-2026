@@ -14,12 +14,10 @@ class CuentaBytesYCaracteres {
         Path fichero = Path.of("recursos/saludo.txt");
         InputStream bytes = Files.newInputStream(fichero);
         IO.println("Bytes: " + cuentaBytes(bytes));
-        bytes.close();
 
         Reader caracteres = Files.newBufferedReader(fichero, StandardCharsets.UTF_8);
         // Descomente esta línea después de haber completado cuentaCaracteres.
         // IO.println("Caracteres: " + cuentaCaracteres(caracteres));
-        caracteres.close();
     }
 
     /** Reutiliza el recuento de caracteres con un Reader preparado desde una conexión. */
@@ -30,7 +28,6 @@ class CuentaBytesYCaracteres {
         Reader caracteres = new InputStreamReader(
                 conexion.getInputStream(), StandardCharsets.UTF_8);
         IO.println("Caracteres: " + cuentaCaracteres(caracteres));
-        caracteres.close();
     }
 
     /** Cuenta los bytes recibidos. El llamante proporciona la entrada. */
@@ -43,7 +40,6 @@ class CuentaBytesYCaracteres {
     /** Cuenta los caracteres recibidos. El llamante proporciona el Reader. */
     int cuentaCaracteres(Reader entrada) throws Exception {
         // TODO: reutilice el recorrido anterior; no use readLine().
-        // No cierre entrada: lo hace el método que la ha abierto.
         throw new Exception("Pendiente de completar cuentaCaracteres");
     }
 }
