@@ -58,7 +58,6 @@ class CopiaLineas {
     /** Copia las líneas. El llamante prepara y cierra los flujos cuando corresponde. */
     void copiaLineas(BufferedReader entrada, PrintWriter salida) throws Exception {
         // TODO: recorra con readLine() hasta null y escriba cada línea con salida.println(...).
-        // No cierre aquí ni entrada ni salida.
-        throw new UnsupportedOperationException("Complete copiaLineas");
+        throw new Exception("Complete copiaLineas");
     }
 }

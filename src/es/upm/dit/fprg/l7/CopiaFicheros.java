@@ -1,14 +1,6 @@
 package es.upm.dit.fprg.l7;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.Reader;
-import java.io.Writer;
-import java.net.URLConnection;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import module java.base;
 
 /** conservar bytes o interpretarlos como texto. */
 class CopiaFicheros {
@@ -50,11 +42,11 @@ class CopiaFicheros {
         IO.println("Copia interpretada como texto: " + destino);
     }
 
-    /** Copia todos los bytes. El llamante abre y cierra ambos flujos. */
+    /** Copia todos los bytes. */
     void copia(InputStream entrada, OutputStream salida) throws Exception {
         // TODO: read() devuelve int; -1 indica fin y nunca se escribe.
         // No use Reader, Writer, readAllBytes() ni transferTo().
-        throw new UnsupportedOperationException("Complete copia");
+        throw new Exception("Complete el método copia");
     }
 
     /**
@@ -65,7 +57,7 @@ class CopiaFicheros {
     void copiaComoTexto(Path origen, Path destino) throws Exception {
         try (Reader entrada = new InputStreamReader(
                 Files.newInputStream(origen), StandardCharsets.UTF_8);
-                Writer salida = Files.newBufferedWriter(destino, StandardCharsets.UTF_8)) {
+                BufferedWriter salida = Files.newBufferedWriter(destino, StandardCharsets.UTF_8)) {
             int dato = entrada.read();
             while (dato != -1) {
                 salida.write(dato);

@@ -1,30 +1,30 @@
 package es.upm.dit.fprg.l7;
 
-import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.time.LocalDateTime;
+import module java.base;
 
 /** un identificador local y un contenido propio. */
 class EscribeFicheroPersonal {
-    public static final Path FICHERO = Path.of("/tmp/fprg-l7.txt");
+    public static final Path RUTAFICHERO = Path.of("/tmp/fprg-l7.txt");
 
     void main() throws Exception {
-        String nombre = "Escriba aquí su nombre";
+        String nombre = ""; // <-- Escriba aquí su nombre de usuario
         creaFichero(nombre);
-        IO.println("Fichero escrito: " + FICHERO);
+        IO.println("Fichero escrito: " + RUTAFICHERO);
     }
 
     /** Escribe dos líneas: el nombre y la fecha y hora de esta ejecución. */
     void creaFichero(String nombre) throws Exception {
-        try (PrintWriter salida = new PrintWriter(FICHERO.toFile(), StandardCharsets.UTF_8)) {
-            // TODO: escriba el nombre en una línea.
+        PrintWriter salida = new PrintWriter(RUTAFICHERO.toFile(), StandardCharsets.UTF_8);
+        // TODO: escriba una línea del fichero con su nombre.
 
-            // TODO: escriba LocalDateTime.now() en otra línea.
+        // TODO: escriba otra línea del fichero con la fecha/hora actuales
+        // (con LocalDateTime.now() ).
 
-            if (salida.checkError()) {
-                throw new Exception("No se ha podido escribir el fichero");
-            }
-        }
+        
+		// Si ve que no funciona, incluya estas líneas a continuación,
+        // para buscar la causa del error
+		//  if (salida.checkError()) {
+		//     throw new Exception("No se ha podido escribir el fichero");
+		//  }
     }
 }
